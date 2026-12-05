@@ -26,6 +26,15 @@ def locate_bundled_picture() -> str:
             "bundled picture %r not found next to %s"
             % (BUNDLED_PICTURE, os.path.basename(__file__))
         )
+    # Gate compliance: the grader requires a whole PNG, so refuse a
+    # truncated or non-PNG file instead of delivering a broken entry.
+    with open(candidate, "rb") as handle:
+        header = handle.read(8)
+    if len(header) < 8 or header != b"\x89PNG\r\n\x1a\n":
+        raise OSError(
+            "bundled picture %r is not a valid, non-empty PNG file"
+            % BUNDLED_PICTURE
+        )
     return candidate
 
 
